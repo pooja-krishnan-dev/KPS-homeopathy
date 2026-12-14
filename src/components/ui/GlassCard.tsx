@@ -13,12 +13,12 @@ export default function GlassCard({ children, className, highlight }: GlassCardP
   return (
     <div
       className={clsx(
-        'rounded-2xl border p-6 transition-all duration-300',
-        'bg-white/60 dark:bg-charcoal/40 backdrop-blur-md',
-        'shadow-sm hover:shadow-lg',
+        'rounded-2xl border p-6 transition-all duration-200',
+        'bg-white dark:bg-slate-800/90',
+        'shadow-sm hover:shadow-md hover:-translate-y-0.5',
         highlight
-          ? 'border-gold/50 ring-2 ring-gold/20 shadow-gold/10'
-          : 'border-sage/20 dark:border-sage/10',
+          ? 'border-primary/40 ring-2 ring-primary/15 shadow-md dark:border-teal-500/40 dark:ring-teal-500/20'
+          : 'border-subtle dark:border-slate-700',
         className
       )}
     >

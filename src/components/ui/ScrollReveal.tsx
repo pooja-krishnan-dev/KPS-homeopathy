@@ -1,7 +1,7 @@
 'use client';
 
 import { ReactNode, useRef } from 'react';
-import { motion, useInView } from 'framer-motion';
+import { motion, useInView, useReducedMotion } from 'framer-motion';
 
 interface ScrollRevealProps {
   children: ReactNode;
@@ -17,13 +17,18 @@ export default function ScrollReveal({
   delay = 0,
 }: ScrollRevealProps) {
   const ref = useRef(null);
-  const isInView = useInView(ref, { once: true, margin: '-80px' });
+  const isInView = useInView(ref, { once: true, margin: '-60px' });
+  const shouldReduceMotion = useReducedMotion();
+
+  if (shouldReduceMotion) {
+    return <div className={className}>{children}</div>;
+  }
 
   const variants = {
     hidden: {
       opacity: 0,
-      y: direction === 'up' ? 40 : 0,
-      x: direction === 'left' ? -40 : direction === 'right' ? 40 : 0,
+      y: direction === 'up' ? 20 : 0,
+      x: direction === 'left' ? -20 : direction === 'right' ? 20 : 0,
     },
     visible: {
       opacity: 1,
@@ -38,7 +43,7 @@ export default function ScrollReveal({
       initial="hidden"
       animate={isInView ? 'visible' : 'hidden'}
       variants={variants}
-      transition={{ duration: 0.6, delay, ease: 'easeOut' }}
+      transition={{ duration: 0.4, delay, ease: 'easeOut' }}
       className={className}
     >
       {children}

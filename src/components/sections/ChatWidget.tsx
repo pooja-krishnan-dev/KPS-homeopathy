@@ -76,7 +76,6 @@ export default function ChatWidget() {
       const data = await res.json();
       setSessionId(data.session_id);
       setStep('chat');
-      // Auto-greet
       const greeting: Message = {
         id: 'greet',
         sender: 'doctor',
@@ -117,16 +116,16 @@ export default function ChatWidget() {
 
   return (
     <>
-      {/* Floating chat button (desktop - bottom right, above mobile bar) */}
+      {/* Floating chat button (desktop: bottom right, above mobile bar) */}
       <div className="fixed bottom-6 right-5 z-50 lg:bottom-8 lg:right-8">
         {!isOpen && (
           <button
             onClick={() => setIsOpen(true)}
-            className="flex items-center gap-2 bg-sage text-white px-4 py-3 lg:px-5 lg:py-3.5 rounded-full shadow-lg hover:shadow-xl hover:bg-sage/90 transition-all duration-300 cursor-pointer"
+            className="flex items-center gap-2.5 bg-primary text-white px-4 py-3 lg:px-5 lg:py-3.5 rounded-full shadow-lg hover:shadow-xl hover:bg-primary-dark transition-all duration-200 cursor-pointer active:scale-95"
             aria-label="Open chat"
           >
             <MessageCircle size={20} />
-            <span className="text-sm font-medium hidden lg:inline">{t('chatTitle')}</span>
+            <span className="text-sm font-semibold hidden lg:inline">{t('chatTitle')}</span>
           </button>
         )}
 
@@ -134,22 +133,22 @@ export default function ChatWidget() {
         {isOpen && (
           <div
             className={clsx(
-              'bg-white dark:bg-[#1a1a1a] rounded-2xl shadow-2xl border border-sage/15',
+              'bg-white dark:bg-slate-900 rounded-2xl shadow-2xl border border-subtle dark:border-slate-800',
               'w-[340px] sm:w-[380px] flex flex-col overflow-hidden',
-              'max-h-[85vh] sm:max-h-[600px]'
+              'max-h-[85vh] sm:max-h-[580px]'
             )}
             role="dialog"
             aria-label="Chat with clinic"
           >
             {/* Header */}
-            <div className="bg-sage px-4 py-3.5 flex items-center justify-between">
+            <div className="bg-primary px-4 py-3.5 flex items-center justify-between text-white">
               <div className="flex items-center gap-2.5">
-                <MessageCircle size={18} className="text-white" />
+                <MessageCircle size={18} />
                 <div>
-                  <h3 className="text-white font-semibold text-sm">{t('chatTitle')}</h3>
-                  <div className="flex items-center gap-1.5">
-                    <span className={`w-1.5 h-1.5 rounded-full ${status.isOpen ? 'bg-green-300 animate-pulse' : 'bg-red-300'}`} />
-                    <span className="text-sage-100/80 text-xs text-white/70">
+                  <h3 className="font-semibold text-sm leading-tight">{t('chatTitle')}</h3>
+                  <div className="flex items-center gap-1.5 mt-0.5">
+                    <span className={`w-1.5 h-1.5 rounded-full ${status.isOpen ? 'bg-emerald-300 animate-pulse' : 'bg-rose-300'}`} />
+                    <span className="text-white/80 text-[11px]">
                       {status.isOpen ? t('chatOnlineMsg') : t('chatOfflineMsg').split('.')[0]}
                     </span>
                   </div>
@@ -157,7 +156,7 @@ export default function ChatWidget() {
               </div>
               <button
                 onClick={() => setIsOpen(false)}
-                className="p-1 text-white/80 hover:text-white transition cursor-pointer"
+                className="p-1 rounded-md text-white/80 hover:text-white hover:bg-white/10 transition cursor-pointer"
                 aria-label="Close chat"
               >
                 <X size={18} />
@@ -165,41 +164,41 @@ export default function ChatWidget() {
             </div>
 
             {/* Disclaimer */}
-            <div className="bg-amber-50 dark:bg-amber-900/20 px-4 py-2 flex items-center gap-2 border-b border-amber-100 dark:border-amber-800">
+            <div className="bg-amber-50 dark:bg-amber-950/40 px-4 py-2 flex items-center gap-2 border-b border-amber-100 dark:border-amber-900/60">
               <AlertTriangle size={13} className="text-amber-600 dark:text-amber-400 shrink-0" />
-              <p className="text-xs text-amber-700 dark:text-amber-300">{t('chatDisclaimer')}</p>
+              <p className="text-[11px] text-amber-800 dark:text-amber-300 leading-tight">{t('chatDisclaimer')}</p>
             </div>
 
             {/* Body */}
             {step === 'intro' ? (
-              <div className="p-4 space-y-3 flex-1">
+              <div className="p-4 space-y-3.5 flex-1">
                 {!status.isOpen && (
-                  <p className="text-xs text-charcoal/60 dark:text-cream/60 bg-sage/5 p-3 rounded-xl">
+                  <p className="text-xs text-slate-muted dark:text-slate-300 bg-mint dark:bg-slate-800/80 p-3 rounded-xl border border-teal-100 dark:border-slate-700">
                     {t('chatOfflineMsg')}
                   </p>
                 )}
                 <div>
-                  <label className="block text-xs font-medium text-charcoal/70 dark:text-cream/70 mb-1">
+                  <label className="block text-xs font-semibold text-slate-dark dark:text-slate-200 mb-1">
                     {t('chatNameLabel')} *
                   </label>
                   <input
                     type="text"
                     value={name}
                     onChange={e => setName(e.target.value)}
-                    className="w-full px-3 py-2 rounded-xl border border-sage/20 bg-sage/5 dark:bg-sage/10 text-sm text-charcoal dark:text-cream focus:outline-none focus:border-sage/40 transition"
+                    className="w-full px-3 py-2 rounded-xl border border-subtle dark:border-slate-700 bg-white dark:bg-slate-800 text-sm text-slate-dark dark:text-slate-100 focus:outline-none focus:border-primary focus:ring-1 focus:ring-primary transition"
                     placeholder="Your name"
                     onKeyDown={e => e.key === 'Enter' && startChat()}
                   />
                 </div>
                 <div>
-                  <label className="block text-xs font-medium text-charcoal/70 dark:text-cream/70 mb-1">
+                  <label className="block text-xs font-semibold text-slate-dark dark:text-slate-200 mb-1">
                     {t('chatPhoneLabel')}
                   </label>
                   <input
                     type="tel"
                     value={phone}
                     onChange={e => setPhone(e.target.value)}
-                    className="w-full px-3 py-2 rounded-xl border border-sage/20 bg-sage/5 dark:bg-sage/10 text-sm text-charcoal dark:text-cream focus:outline-none focus:border-sage/40 transition"
+                    className="w-full px-3 py-2 rounded-xl border border-subtle dark:border-slate-700 bg-white dark:bg-slate-800 text-sm text-slate-dark dark:text-slate-100 focus:outline-none focus:border-primary focus:ring-1 focus:ring-primary transition"
                     placeholder="+91 9xxxxxxxx"
                     onKeyDown={e => e.key === 'Enter' && startChat()}
                   />
@@ -207,28 +206,29 @@ export default function ChatWidget() {
                 <button
                   onClick={startChat}
                   disabled={!name.trim() || loading}
-                  className="w-full py-2.5 bg-sage text-white text-sm font-semibold rounded-xl hover:bg-sage/90 transition disabled:opacity-50 cursor-pointer"
+                  className="w-full py-2.5 bg-primary text-white text-sm font-bold rounded-xl hover:bg-primary-dark transition disabled:opacity-50 cursor-pointer shadow-xs"
                 >
                   {loading ? 'Starting…' : t('chatStartBtn')}
                 </button>
-                {/* WhatsApp fallback */}
+
+                {/* WhatsApp button */}
                 <a
                   href="https://wa.me/919447855492"
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="flex items-center justify-center gap-2 w-full py-2.5 border border-green-500 text-green-600 dark:text-green-400 text-sm font-medium rounded-xl hover:bg-green-50 dark:hover:bg-green-900/20 transition"
+                  className="flex items-center justify-center gap-2 w-full py-2.5 border border-emerald-500 text-emerald-700 dark:text-emerald-400 text-xs font-semibold rounded-xl hover:bg-emerald-50 dark:hover:bg-emerald-950/30 transition"
                 >
-                  <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor">
+                  <svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor">
                     <path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347z"/>
                     <path d="M12 0C5.373 0 0 5.373 0 12c0 2.625.846 5.059 2.284 7.034L.789 23.492a.5.5 0 00.611.611l4.458-1.495A11.952 11.952 0 0012 24c6.627 0 12-5.373 12-12S18.627 0 12 0zm0 22c-2.37 0-4.567-.817-6.3-2.183l-.44-.352-3.202 1.073 1.073-3.202-.352-.44A9.95 9.95 0 012 12C2 6.477 6.477 2 12 2s10 4.477 10 10-4.477 10-10 10z"/>
                   </svg>
-                  {t('chatWhatsApp')}
+                  <span>{t('chatWhatsApp')}</span>
                   <ExternalLink size={12} />
                 </a>
               </div>
             ) : (
               <>
-                {/* Messages */}
+                {/* Messages list */}
                 <div className="flex-1 overflow-y-auto p-4 space-y-3 min-h-0">
                   {messages.map(msg => (
                     <div
@@ -236,10 +236,10 @@ export default function ChatWidget() {
                       className={`flex ${msg.sender === 'visitor' ? 'justify-end' : 'justify-start'}`}
                     >
                       <div
-                        className={`max-w-[80%] px-3 py-2 rounded-2xl text-sm ${
+                        className={`max-w-[80%] px-3.5 py-2 rounded-2xl text-xs sm:text-sm ${
                           msg.sender === 'visitor'
-                            ? 'bg-sage text-white rounded-br-sm'
-                            : 'bg-sage/10 dark:bg-sage/20 text-charcoal dark:text-cream rounded-bl-sm'
+                            ? 'bg-primary text-white rounded-br-xs shadow-2xs'
+                            : 'bg-slate-100 dark:bg-slate-800 text-slate-dark dark:text-slate-100 rounded-bl-xs'
                         }`}
                       >
                         {msg.message}
@@ -249,40 +249,37 @@ export default function ChatWidget() {
                   <div ref={messagesEndRef} />
                 </div>
 
-                {/* WhatsApp button */}
+                {/* WhatsApp continue button in chat mode */}
                 <div className="px-4 pb-2">
                   <a
                     href="https://wa.me/919447855492"
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="flex items-center justify-center gap-2 w-full py-2 border border-green-500 text-green-600 dark:text-green-400 text-xs font-medium rounded-xl hover:bg-green-50 dark:hover:bg-green-900/20 transition"
+                    className="flex items-center justify-center gap-1.5 w-full py-1.5 border border-emerald-500/80 text-emerald-700 dark:text-emerald-400 text-xs font-semibold rounded-lg hover:bg-emerald-50 dark:hover:bg-emerald-950/20 transition"
                   >
-                    <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor">
-                      <path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347z"/>
-                      <path d="M12 0C5.373 0 0 5.373 0 12c0 2.625.846 5.059 2.284 7.034L.789 23.492a.5.5 0 00.611.611l4.458-1.495A11.952 11.952 0 0012 24c6.627 0 12-5.373 12-12S18.627 0 12 0zm0 22c-2.37 0-4.567-.817-6.3-2.183l-.44-.352-3.202 1.073 1.073-3.202-.352-.44A9.95 9.95 0 012 12C2 6.477 6.477 2 12 2s10 4.477 10 10-4.477 10-10 10z"/>
-                    </svg>
-                    {t('chatWhatsApp')}
+                    <span>{t('chatWhatsApp')}</span>
+                    <ExternalLink size={11} />
                   </a>
                 </div>
 
-                {/* Input */}
-                <div className="p-4 border-t border-sage/10 flex gap-2">
+                {/* Input area */}
+                <div className="p-3 border-t border-subtle dark:border-slate-800 flex gap-2">
                   <input
                     type="text"
                     value={inputMsg}
                     onChange={e => setInputMsg(e.target.value)}
                     onKeyDown={e => e.key === 'Enter' && sendMessage()}
-                    className="flex-1 px-3 py-2 rounded-xl border border-sage/20 bg-sage/5 dark:bg-sage/10 text-sm text-charcoal dark:text-cream focus:outline-none focus:border-sage/40 transition"
+                    className="flex-1 px-3 py-2 rounded-xl border border-subtle dark:border-slate-700 bg-white dark:bg-slate-800 text-xs sm:text-sm text-slate-dark dark:text-slate-100 focus:outline-none focus:border-primary transition"
                     placeholder={t('chatPlaceholder')}
                     aria-label="Chat message"
                   />
                   <button
                     onClick={sendMessage}
                     disabled={!inputMsg.trim()}
-                    className="p-2.5 bg-sage text-white rounded-xl hover:bg-sage/90 disabled:opacity-40 transition cursor-pointer"
+                    className="p-2.5 bg-primary text-white rounded-xl hover:bg-primary-dark disabled:opacity-40 transition cursor-pointer"
                     aria-label="Send message"
                   >
-                    <Send size={16} />
+                    <Send size={15} />
                   </button>
                 </div>
               </>

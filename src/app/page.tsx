@@ -8,6 +8,7 @@ import HowItWorks from '@/components/sections/HowItWorks';
 import SymptomChecker from '@/components/sections/SymptomChecker';
 import TimingsLocation from '@/components/sections/TimingsLocation';
 import ChatWidget from '@/components/sections/ChatWidget';
+import BookingModal from '@/components/tokens/BookingModal';
 
 export default function Home() {
   return (
@@ -24,6 +25,7 @@ export default function Home() {
       <Footer />
       <MobileBottomBar />
       <ChatWidget />
+      <BookingModal />
     </>
   );
 }

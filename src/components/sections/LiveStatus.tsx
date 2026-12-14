@@ -4,13 +4,12 @@ import { useState, useEffect } from 'react';
 import { useLanguage } from '@/components/providers/LanguageProvider';
 import { getClinicStatus, ClinicStatus } from '@/lib/clinicHours';
 
-/** Live open/closed status badge — only computed client-side, updates every minute */
+/** Live open/closed status badge — Modern Calm Care style */
 export default function LiveStatus() {
   const { language } = useLanguage();
   const [status, setStatus] = useState<ClinicStatus | null>(null);
 
   useEffect(() => {
-    // Compute initial status on the client
     setStatus(getClinicStatus());
     const interval = setInterval(() => {
       setStatus(getClinicStatus());
@@ -18,27 +17,25 @@ export default function LiveStatus() {
     return () => clearInterval(interval);
   }, []);
 
-  // Render nothing until client-side hydration completes
   if (!status) return null;
 
   return (
     <div
-      className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-white/60 dark:bg-charcoal/60 backdrop-blur-sm border border-sage/15 shadow-sm"
+      className="inline-flex items-center gap-2.5 px-3.5 py-1.5 rounded-full bg-white dark:bg-slate-900 border border-subtle dark:border-slate-700 shadow-2xs"
       role="status"
       aria-live="polite"
     >
-      {/* Pulsing dot */}
       <span className="relative flex h-2.5 w-2.5">
         {status.isOpen && (
-          <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-green-400 opacity-75" />
+          <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75" />
         )}
         <span
           className={`relative inline-flex rounded-full h-2.5 w-2.5 ${
-            status.isOpen ? 'bg-green-500' : 'bg-red-400'
+            status.isOpen ? 'bg-emerald-500' : 'bg-rose-500'
           }`}
         />
       </span>
-      <span className="text-sm font-medium text-charcoal/80 dark:text-cream/80">
+      <span className="text-xs sm:text-sm font-semibold text-slate-dark dark:text-slate-200">
         {language === 'ml' ? status.messageML : status.message}
       </span>
     </div>

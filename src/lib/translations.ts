@@ -108,6 +108,7 @@ export const translations = {
     adminEnter: 'Enter',
     adminSubmissions: 'Symptom Submissions',
     adminChat: 'Chat Messages',
+    adminTokens: 'Token Queue',
     adminLogout: 'Logout',
 
     // Mobile bar
@@ -120,6 +121,30 @@ export const translations = {
     // Misc
     tokenBooking: 'Token Booking',
     address: 'Ground Floor, Fort Vihar Tourist Home, Puthiyatta, PO Kanhangad, Kerala',
+
+    // Digital Token Booking
+    tokenBookOnline: 'Book Token Online',
+    tokenBookingTitle: 'Digital Token Booking',
+    tokenStepDoctor: 'Select Doctor',
+    tokenStepDate: 'Select Date',
+    tokenStepSession: 'Select Session',
+    tokenStepDetails: 'Patient Details',
+    tokenStepConfirm: 'Booking Confirmed',
+    anyDoctor: 'Any Available Doctor',
+    morningSession: 'Morning (9:30 AM – 1:30 PM)',
+    eveningSession: 'Evening (3:30 PM – 7:30 PM)',
+    tokensLeft: 'tokens left',
+    sessionFull: 'Session Full',
+    sessionClosed: 'Booking Closed',
+    patientTypeNew: 'New Patient',
+    patientTypeFollowup: 'Follow-up Consultation',
+    privacyNote: 'Your details are used only for booking your consultation token.',
+    preferToCall: 'Prefer to book by phone? Call 0467 2201129',
+    queueNowServing: 'Now Serving',
+    queueYourToken: 'Your Token Number',
+    queuePatientsAhead: 'Patients Ahead of You',
+    queueTurnNear: 'Your turn is near! Please report to the clinic reception.',
+    trackQueueBtn: 'Track Live Queue',
   },
   ml: {
     navHome: 'ഹോം',
@@ -216,6 +241,7 @@ export const translations = {
     adminEnter: 'പ്രവേശിക്കുക',
     adminSubmissions: 'ലക്ഷണ സമർപ്പണങ്ങൾ',
     adminChat: 'ചാറ്റ് സന്ദേശങ്ങൾ',
+    adminTokens: 'ടോക്കൺ ക്യൂ',
     adminLogout: 'ലോഗൗട്ട്',
 
     callToken: 'ടോക്കണിനായി വിളിക്കുക',
@@ -223,6 +249,30 @@ export const translations = {
     language: 'English',
     tokenBooking: 'ടോക്കൺ ബുക്കിംഗ്',
     address: 'ഗ്രൗണ്ട് ഫ്ലോർ, ഫോർട്ട് വിഹാർ ടൂറിസ്റ്റ് ഹോം, പുത്തിയാട്ട, PO കാഞ്ഞങ്ങാട്, കേരളം',
+
+    // Digital Token Booking
+    tokenBookOnline: 'ഓൺലൈനായി ടോക്കൺ ബുക്ക് ചെയ്യുക',
+    tokenBookingTitle: 'ഡിജിറ്റൽ ടോക്കൺ ബുക്കിംഗ്',
+    tokenStepDoctor: 'ഡോക്ടറെ തിരഞ്ഞെടുക്കുക',
+    tokenStepDate: 'തീയതി തിരഞ്ഞെടുക്കുക',
+    tokenStepSession: 'സമയം തിരഞ്ഞെടുക്കുക',
+    tokenStepDetails: 'രോഗിയുടെ വിവരങ്ങൾ',
+    tokenStepConfirm: 'ബുക്കിംഗ് സ്ഥിരീകരിച്ചു',
+    anyDoctor: 'ലഭ്യമായ ഏതെങ്കിലും ഡോക്ടർ',
+    morningSession: 'രാവിലെ (9:30 AM – 1:30 PM)',
+    eveningSession: 'വൈകുന്നേരം (3:30 PM – 7:30 PM)',
+    tokensLeft: 'ടോക്കണുകൾ ബാക്കി',
+    sessionFull: 'ഫുൾ ആയി',
+    sessionClosed: 'ബുക്കിംഗ് അവസാനിച്ചു',
+    patientTypeNew: 'പുതിയ രോഗി',
+    patientTypeFollowup: 'ഫോളോ-അപ്പ്',
+    privacyNote: 'നിങ്ങളുടെ കൺസൾട്ടേഷൻ ടോക്കൺ ബുക്കിംഗിനായി മാത്രമേ ഈ വിവരങ്ങൾ ഉപയോഗിക്കൂ.',
+    preferToCall: 'ഫോൺ വഴി ബുക്ക് ചെയ്യണോ? 0467 2201129-ൽ വിളിക്കൂ',
+    queueNowServing: 'ഇപ്പോൾ സേവനം നൽകുന്നു',
+    queueYourToken: 'നിങ്ങളുടെ ടോക്കൺ നമ്പർ',
+    queuePatientsAhead: 'മുന്നിലുള്ള രോഗികൾ',
+    queueTurnNear: 'നിങ്ങളുടെ ഊഴം അടുത്തുവരുന്നു! ദയവായി ക്ലിനിക്കിൽ റിപ്പോർട്ട് ചെയ്യുക.',
+    trackQueueBtn: 'ലൈവ് ക്യൂ കാണുക',
   },
 } as const;
 

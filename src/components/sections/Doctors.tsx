@@ -4,89 +4,107 @@ import { useLanguage } from '@/components/providers/LanguageProvider';
 import ScrollReveal from '@/components/ui/ScrollReveal';
 import SectionHeading from '@/components/ui/SectionHeading';
 import GlassCard from '@/components/ui/GlassCard';
-import { User } from 'lucide-react';
+import Button from '@/components/ui/Button';
+import { User, CheckCircle2, GraduationCap, Ticket } from 'lucide-react';
 
 const doctors = [
   {
+    id: 'dr-vivek',
     name: 'Dr. Vivek Sudhakaran',
     qualifications: 'BHMS, MD, MF (London), FNR',
     nameML: 'ഡോ. വിവേക് സുധാകരൻ',
     isLead: true,
+    experience: 'Lead Consultant Specialist',
   },
   {
+    id: 'dr-sandiptha',
     name: 'Dr. Sandiptha Rag P',
     qualifications: 'BHMS',
     nameML: 'ഡോ. സന്ദിപ്ത രാഗ് P',
     isLead: false,
+    experience: 'Consultant Homeopath',
   },
   {
+    id: 'dr-goutham',
     name: 'Dr. Goutham P',
     qualifications: 'BHMS',
     nameML: 'ഡോ. ഗൗതം P',
     isLead: false,
+    experience: 'Consultant Homeopath',
   },
 ];
 
 export default function Doctors() {
   const { t, language } = useLanguage();
 
+  const openDoctorBooking = (doctorId: string) => {
+    window.dispatchEvent(new CustomEvent('open-booking', { detail: { doctorId } }));
+  };
+
   return (
-    <section id="doctors" className="py-20 bg-white/50 dark:bg-charcoal/80" aria-label="Our Doctors">
+    <section id="doctors" className="py-20 bg-mint dark:bg-slate-900/60" aria-label="Our Doctors">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <SectionHeading titleKey="ourDoctors" subtitleKey="ourDoctorsSubtitle" />
 
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-6 lg:gap-8 max-w-5xl mx-auto">
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-6 lg:gap-8 max-w-5xl mx-auto items-stretch">
           {doctors.map((doc, i) => (
-            <ScrollReveal key={doc.name} delay={i * 0.15}>
+            <ScrollReveal key={doc.name} delay={i * 0.1} className="h-full">
               <GlassCard
                 highlight={doc.isLead}
-                className={`text-center ${doc.isLead ? 'md:-mt-4 md:scale-105' : ''}`}
+                className={`text-center flex flex-col h-full relative ${
+                  doc.isLead ? 'border-primary dark:border-teal-500 shadow-md ring-2 ring-primary/10' : ''
+                }`}
               >
-                {/* Lead badge */}
+                {/* Lead Consultant Tag */}
                 {doc.isLead && (
                   <div className="mb-3">
-                    <span className="inline-block px-3 py-1 text-xs font-semibold text-gold bg-gold/10 rounded-full border border-gold/20">
+                    <span className="inline-flex items-center gap-1.5 px-3 py-1 text-xs font-bold text-white bg-primary rounded-full shadow-xs">
+                      <CheckCircle2 size={13} />
                       {t('leadConsultant')}
                     </span>
                   </div>
                 )}
 
-                {/* Placeholder avatar */}
+                {/* Professional Doctor Photo Placeholder */}
                 <div
-                  className={`mx-auto w-24 h-24 rounded-full flex items-center justify-center mb-4 ${
+                  className={`mx-auto w-24 h-24 rounded-full flex items-center justify-center mb-4 border-2 transition-transform duration-200 group-hover:scale-105 ${
                     doc.isLead
-                      ? 'bg-sage/15 ring-2 ring-gold/30'
-                      : 'bg-sage/10'
+                      ? 'bg-teal-50 dark:bg-teal-950/60 border-primary text-primary dark:text-teal-300'
+                      : 'bg-slate-100 dark:bg-slate-800 border-subtle dark:border-slate-700 text-slate-500'
                   }`}
                   aria-hidden="true"
                 >
-                  <User size={36} className="text-sage/60" />
+                  <User size={42} />
                 </div>
 
                 {/* Name */}
-                <h3 className="font-heading text-xl font-semibold text-charcoal dark:text-cream">
+                <h3 className="font-heading text-xl font-bold text-slate-dark dark:text-slate-50">
                   {language === 'ml' ? doc.nameML : doc.name}
                 </h3>
 
                 {/* Qualifications */}
-                <p className="mt-1 text-sm text-charcoal/50 dark:text-cream/50">
-                  {doc.qualifications}
+                <div className="mt-2 flex items-center justify-center gap-1 text-xs sm:text-sm font-semibold text-primary dark:text-teal-400">
+                  <GraduationCap size={15} />
+                  <span>{doc.qualifications}</span>
+                </div>
+
+                {/* Experience role */}
+                <p className="mt-1 text-xs text-slate-muted dark:text-slate-400">
+                  {doc.experience}
                 </p>
 
-                {/* Decorative leaf */}
-                <div className="mt-4 flex justify-center" aria-hidden="true">
-                  <svg width="30" height="20" viewBox="0 0 30 20" fill="none" className="text-sage/30">
-                    <path
-                      d="M15 18C10 12 2 10 2 5C2 2 5 1 8 3C11 5 13 12 15 18Z"
-                      stroke="currentColor"
-                      strokeWidth="0.8"
-                    />
-                    <path
-                      d="M15 18C20 12 28 10 28 5C28 2 25 1 22 3C19 5 17 12 15 18Z"
-                      stroke="currentColor"
-                      strokeWidth="0.8"
-                    />
-                  </svg>
+                {/* Action CTA */}
+                <div className="mt-6 pt-5 border-t border-subtle dark:border-slate-700/60 mt-auto">
+                  <Button
+                    variant={doc.isLead ? 'accent' : 'outline'}
+                    size="sm"
+                    onClick={() => openDoctorBooking(doc.id)}
+                    className="w-full font-semibold cursor-pointer"
+                    aria-label={`Book token consultation with ${doc.name}`}
+                  >
+                    <Ticket size={14} />
+                    <span>{t('bookToken')}</span>
+                  </Button>
                 </div>
               </GlassCard>
             </ScrollReveal>

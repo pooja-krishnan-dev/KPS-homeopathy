@@ -1,22 +1,7 @@
 import type { Metadata } from 'next';
-import { Fraunces, DM_Sans } from 'next/font/google';
 import './globals.css';
 import { LanguageProvider } from '@/components/providers/LanguageProvider';
 import { ThemeProvider } from '@/components/providers/ThemeProvider';
-
-// Serif heading font
-const fraunces = Fraunces({
-  subsets: ['latin'],
-  variable: '--font-heading',
-  display: 'swap',
-});
-
-// Clean body font
-const dmSans = DM_Sans({
-  subsets: ['latin'],
-  variable: '--font-body',
-  display: 'swap',
-});
 
 export const metadata: Metadata = {
   title: 'Multi Speciality Homeopathic Clinic | Kanhangad, Kerala',
@@ -56,14 +41,24 @@ const jsonLdString = JSON.stringify({
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="en" className={`${fraunces.variable} ${dmSans.variable} scroll-smooth`} suppressHydrationWarning>
+    <html
+      lang="en"
+      className="scroll-smooth"
+      suppressHydrationWarning
+    >
       <head>
+        <link rel="preconnect" href="https://fonts.googleapis.com" />
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="anonymous" />
+        <link
+          rel="stylesheet"
+          href="https://fonts.googleapis.com/css2?family=Noto+Sans+Malayalam:wght@400;500;600;700&family=Playfair+Display:ital,wght@0,500;0,600;0,700;1,400&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap"
+        />
         <script
           type="application/ld+json"
           dangerouslySetInnerHTML={{ __html: jsonLdString }}
         />
       </head>
-      <body className="font-body bg-cream text-charcoal dark:bg-charcoal dark:text-cream antialiased">
+      <body className="font-body bg-white text-slate-dark dark:bg-slate-900 dark:text-slate-50 antialiased">
         <ThemeProvider>
           <LanguageProvider>
             {children}

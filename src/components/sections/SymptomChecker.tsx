@@ -6,7 +6,7 @@ import ScrollReveal from '@/components/ui/ScrollReveal';
 import SectionHeading from '@/components/ui/SectionHeading';
 import GlassCard from '@/components/ui/GlassCard';
 import Button from '@/components/ui/Button';
-import { AlertTriangle, CheckCircle } from 'lucide-react';
+import { AlertTriangle, CheckCircle2, ShieldCheck, Stethoscope } from 'lucide-react';
 
 const symptomChips = [
   'Fever', 'Cough', 'Skin Rash', 'Joint Pain',
@@ -64,7 +64,14 @@ export default function SymptomChecker() {
     setForm(prev => {
       const current = prev.symptoms;
       if (current.includes(chip)) {
-        return { ...prev, symptoms: current.replace(chip, '').replace(/,\s*,/g, ',').replace(/^,\s*|,\s*$/g, '').trim() };
+        return {
+          ...prev,
+          symptoms: current
+            .replace(chip, '')
+            .replace(/,\s*,/g, ',')
+            .replace(/^,\s*|,\s*$/g, '')
+            .trim(),
+        };
       }
       return { ...prev, symptoms: current ? `${current}, ${chip}` : chip };
     });
@@ -105,15 +112,21 @@ export default function SymptomChecker() {
 
   if (submitted) {
     return (
-      <section id="symptom-checker" className="py-20 bg-cream dark:bg-charcoal">
+      <section id="symptom-checker" className="py-20 bg-white dark:bg-slate-900">
         <div className="max-w-2xl mx-auto px-4">
-          <GlassCard className="text-center py-12">
-            <CheckCircle size={56} className="mx-auto text-sage mb-4" />
-            <h3 className="font-heading text-2xl font-semibold text-charcoal dark:text-cream mb-3">
+          <GlassCard className="text-center py-12 border-teal-200 dark:border-teal-800">
+            <CheckCircle2 size={56} className="mx-auto text-primary dark:text-teal-400 mb-4" />
+            <h3 className="font-heading text-2xl font-bold text-slate-dark dark:text-slate-50 mb-3">
               Submitted Successfully!
             </h3>
-            <p className="text-charcoal/70 dark:text-cream/70">{t('successMessage')}</p>
-            <Button className="mt-6" onClick={() => setSubmitted(false)}>Submit Another</Button>
+            <p className="text-slate-muted dark:text-slate-300 max-w-md mx-auto">{t('successMessage')}</p>
+            <Button
+              variant="accent"
+              className="mt-6"
+              onClick={() => setSubmitted(false)}
+            >
+              Submit Another
+            </Button>
           </GlassCard>
         </div>
       </section>
@@ -121,25 +134,27 @@ export default function SymptomChecker() {
   }
 
   return (
-    <section id="symptom-checker" className="py-20 bg-cream dark:bg-charcoal" aria-label="Symptom Checker">
+    <section id="symptom-checker" className="py-20 bg-white dark:bg-slate-900" aria-label="Symptom Checker">
       <div className="max-w-3xl mx-auto px-4 sm:px-6">
         <SectionHeading titleKey="symptomTitle" subtitleKey="symptomSubtitle" />
 
-        {/* Emergency disclaimer */}
+        {/* Emergency disclaimer banner */}
         <ScrollReveal>
-          <div className="mb-6 flex items-start gap-3 p-4 rounded-xl bg-amber-50 dark:bg-amber-900/20 border border-amber-200 dark:border-amber-800">
+          <div className="mb-6 flex items-start gap-3 p-4 rounded-xl bg-amber-50 dark:bg-amber-950/40 border border-amber-200 dark:border-amber-800/60">
             <AlertTriangle size={20} className="text-amber-600 dark:text-amber-400 shrink-0 mt-0.5" />
-            <p className="text-sm text-amber-800 dark:text-amber-300">{t('notEmergency')}</p>
+            <p className="text-xs sm:text-sm text-amber-900 dark:text-amber-200 leading-relaxed font-medium">
+              {t('notEmergency')}
+            </p>
           </div>
         </ScrollReveal>
 
         <ScrollReveal>
-          <GlassCard>
+          <GlassCard className="shadow-md border-subtle dark:border-slate-700">
             <form onSubmit={handleSubmit} noValidate className="space-y-6">
               {/* Name + Age row */}
               <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
                 <div className="sm:col-span-2">
-                  <label htmlFor="name" className="block text-sm font-medium text-charcoal/80 dark:text-cream/80 mb-1.5">
+                  <label htmlFor="name" className="block text-xs sm:text-sm font-semibold text-slate-dark dark:text-slate-200 mb-1.5">
                     {t('fieldName')} *
                   </label>
                   <input
@@ -147,15 +162,15 @@ export default function SymptomChecker() {
                     type="text"
                     value={form.name}
                     onChange={e => setForm(p => ({ ...p, name: e.target.value }))}
-                    className="w-full px-4 py-2.5 rounded-xl border border-sage/20 bg-white/50 dark:bg-charcoal/50 text-charcoal dark:text-cream placeholder-charcoal/30 dark:placeholder-cream/30 focus:outline-none focus:border-sage/60 focus:ring-2 focus:ring-sage/15 transition"
+                    className="w-full px-4 py-2.5 rounded-xl border border-subtle dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-dark dark:text-slate-100 placeholder-slate-400 focus:outline-none focus:border-primary focus:ring-2 focus:ring-primary/20 transition text-sm"
                     placeholder="Your full name"
                     aria-required="true"
                     aria-describedby={errors.name ? 'name-err' : undefined}
                   />
-                  {errors.name && <p id="name-err" className="mt-1 text-xs text-red-500">{errors.name}</p>}
+                  {errors.name && <p id="name-err" className="mt-1 text-xs text-rose-500">{errors.name}</p>}
                 </div>
                 <div>
-                  <label htmlFor="age" className="block text-sm font-medium text-charcoal/80 dark:text-cream/80 mb-1.5">
+                  <label htmlFor="age" className="block text-xs sm:text-sm font-semibold text-slate-dark dark:text-slate-200 mb-1.5">
                     {t('fieldAge')} *
                   </label>
                   <input
@@ -165,17 +180,17 @@ export default function SymptomChecker() {
                     max="120"
                     value={form.age}
                     onChange={e => setForm(p => ({ ...p, age: e.target.value }))}
-                    className="w-full px-4 py-2.5 rounded-xl border border-sage/20 bg-white/50 dark:bg-charcoal/50 text-charcoal dark:text-cream placeholder-charcoal/30 focus:outline-none focus:border-sage/60 focus:ring-2 focus:ring-sage/15 transition"
+                    className="w-full px-4 py-2.5 rounded-xl border border-subtle dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-dark dark:text-slate-100 placeholder-slate-400 focus:outline-none focus:border-primary focus:ring-2 focus:ring-primary/20 transition text-sm"
                     placeholder="Age"
                     aria-required="true"
                   />
-                  {errors.age && <p className="mt-1 text-xs text-red-500">{errors.age}</p>}
+                  {errors.age && <p className="mt-1 text-xs text-rose-500">{errors.age}</p>}
                 </div>
               </div>
 
               {/* Phone */}
               <div>
-                <label htmlFor="phone" className="block text-sm font-medium text-charcoal/80 dark:text-cream/80 mb-1.5">
+                <label htmlFor="phone" className="block text-xs sm:text-sm font-semibold text-slate-dark dark:text-slate-200 mb-1.5">
                   {t('fieldPhone')} *
                 </label>
                 <input
@@ -183,16 +198,16 @@ export default function SymptomChecker() {
                   type="tel"
                   value={form.phone}
                   onChange={e => setForm(p => ({ ...p, phone: e.target.value }))}
-                  className="w-full px-4 py-2.5 rounded-xl border border-sage/20 bg-white/50 dark:bg-charcoal/50 text-charcoal dark:text-cream placeholder-charcoal/30 focus:outline-none focus:border-sage/60 focus:ring-2 focus:ring-sage/15 transition"
+                  className="w-full px-4 py-2.5 rounded-xl border border-subtle dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-dark dark:text-slate-100 placeholder-slate-400 focus:outline-none focus:border-primary focus:ring-2 focus:ring-primary/20 transition text-sm"
                   placeholder="+91 9xxxxxxxx"
                   aria-required="true"
                 />
-                {errors.phone && <p className="mt-1 text-xs text-red-500">{errors.phone}</p>}
+                {errors.phone && <p className="mt-1 text-xs text-rose-500">{errors.phone}</p>}
               </div>
 
               {/* Condition */}
               <div>
-                <label htmlFor="condition" className="block text-sm font-medium text-charcoal/80 dark:text-cream/80 mb-1.5">
+                <label htmlFor="condition" className="block text-xs sm:text-sm font-semibold text-slate-dark dark:text-slate-200 mb-1.5">
                   {t('fieldCondition')} *
                 </label>
                 <input
@@ -200,29 +215,29 @@ export default function SymptomChecker() {
                   type="text"
                   value={form.condition}
                   onChange={e => setForm(p => ({ ...p, condition: e.target.value }))}
-                  className="w-full px-4 py-2.5 rounded-xl border border-sage/20 bg-white/50 dark:bg-charcoal/50 text-charcoal dark:text-cream placeholder-charcoal/30 focus:outline-none focus:border-sage/60 focus:ring-2 focus:ring-sage/15 transition"
-                  placeholder="e.g. Eczema, Migraine, Arthritis…"
+                  className="w-full px-4 py-2.5 rounded-xl border border-subtle dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-dark dark:text-slate-100 placeholder-slate-400 focus:outline-none focus:border-primary focus:ring-2 focus:ring-primary/20 transition text-sm"
+                  placeholder="e.g. Skin allergy, Migraine, Joint discomfort…"
                   aria-required="true"
                 />
-                {errors.condition && <p className="mt-1 text-xs text-red-500">{errors.condition}</p>}
+                {errors.condition && <p className="mt-1 text-xs text-rose-500">{errors.condition}</p>}
               </div>
 
               {/* Symptoms */}
               <div>
-                <label htmlFor="symptoms" className="block text-sm font-medium text-charcoal/80 dark:text-cream/80 mb-1.5">
+                <label htmlFor="symptoms" className="block text-xs sm:text-sm font-semibold text-slate-dark dark:text-slate-200 mb-1.5">
                   {t('fieldSymptoms')} *
                 </label>
-                {/* Chips */}
+                {/* Tappable chips */}
                 <div className="flex flex-wrap gap-2 mb-3" role="group" aria-label="Quick symptom suggestions">
                   {symptomChips.map(chip => (
                     <button
                       key={chip}
                       type="button"
                       onClick={() => toggleChip(chip)}
-                      className={`px-3 py-1 text-xs rounded-full border transition cursor-pointer ${
+                      className={`px-3 py-1 text-xs font-medium rounded-full border transition-all cursor-pointer ${
                         form.symptoms.includes(chip)
-                          ? 'bg-sage text-white border-sage'
-                          : 'bg-white/60 dark:bg-charcoal/60 text-charcoal/70 dark:text-cream/70 border-sage/20 hover:border-sage/50'
+                          ? 'bg-primary text-white border-primary shadow-2xs'
+                          : 'bg-slate-50 dark:bg-slate-800 text-slate-dark dark:text-slate-300 border-subtle dark:border-slate-700 hover:border-primary'
                       }`}
                     >
                       {chip}
@@ -234,24 +249,24 @@ export default function SymptomChecker() {
                   rows={4}
                   value={form.symptoms}
                   onChange={e => setForm(p => ({ ...p, symptoms: e.target.value }))}
-                  className="w-full px-4 py-2.5 rounded-xl border border-sage/20 bg-white/50 dark:bg-charcoal/50 text-charcoal dark:text-cream placeholder-charcoal/30 focus:outline-none focus:border-sage/60 focus:ring-2 focus:ring-sage/15 transition resize-none"
-                  placeholder="Describe your symptoms in detail…"
+                  className="w-full px-4 py-2.5 rounded-xl border border-subtle dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-dark dark:text-slate-100 placeholder-slate-400 focus:outline-none focus:border-primary focus:ring-2 focus:ring-primary/20 transition text-sm resize-none"
+                  placeholder="Describe your health symptoms in detail…"
                   aria-required="true"
                 />
-                {errors.symptoms && <p className="mt-1 text-xs text-red-500">{errors.symptoms}</p>}
+                {errors.symptoms && <p className="mt-1 text-xs text-rose-500">{errors.symptoms}</p>}
               </div>
 
               {/* Duration + Doctor + Time */}
               <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
                 <div>
-                  <label htmlFor="duration" className="block text-sm font-medium text-charcoal/80 dark:text-cream/80 mb-1.5">
+                  <label htmlFor="duration" className="block text-xs sm:text-sm font-semibold text-slate-dark dark:text-slate-200 mb-1.5">
                     {t('fieldDuration')} *
                   </label>
                   <select
                     id="duration"
                     value={form.duration}
                     onChange={e => setForm(p => ({ ...p, duration: e.target.value }))}
-                    className="w-full px-4 py-2.5 rounded-xl border border-sage/20 bg-white/50 dark:bg-charcoal/50 text-charcoal dark:text-cream focus:outline-none focus:border-sage/60 focus:ring-2 focus:ring-sage/15 transition"
+                    className="w-full px-3 py-2.5 rounded-xl border border-subtle dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-dark dark:text-slate-100 focus:outline-none focus:border-primary focus:ring-2 focus:ring-primary/20 transition text-sm"
                     aria-required="true"
                   >
                     <option value="">Select…</option>
@@ -259,31 +274,31 @@ export default function SymptomChecker() {
                       <option key={opt.value} value={opt.value}>{t(opt.labelKey)}</option>
                     ))}
                   </select>
-                  {errors.duration && <p className="mt-1 text-xs text-red-500">{errors.duration}</p>}
+                  {errors.duration && <p className="mt-1 text-xs text-rose-500">{errors.duration}</p>}
                 </div>
                 <div>
-                  <label htmlFor="preferred_doctor" className="block text-sm font-medium text-charcoal/80 dark:text-cream/80 mb-1.5">
+                  <label htmlFor="preferred_doctor" className="block text-xs sm:text-sm font-semibold text-slate-dark dark:text-slate-200 mb-1.5">
                     {t('fieldDoctor')}
                   </label>
                   <select
                     id="preferred_doctor"
                     value={form.preferred_doctor}
                     onChange={e => setForm(p => ({ ...p, preferred_doctor: e.target.value }))}
-                    className="w-full px-4 py-2.5 rounded-xl border border-sage/20 bg-white/50 dark:bg-charcoal/50 text-charcoal dark:text-cream focus:outline-none focus:border-sage/60 focus:ring-2 focus:ring-sage/15 transition"
+                    className="w-full px-3 py-2.5 rounded-xl border border-subtle dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-dark dark:text-slate-100 focus:outline-none focus:border-primary focus:ring-2 focus:ring-primary/20 transition text-sm"
                   >
                     <option value="">Any Doctor</option>
                     {doctors.map(d => <option key={d} value={d}>{d}</option>)}
                   </select>
                 </div>
                 <div>
-                  <label htmlFor="preferred_time" className="block text-sm font-medium text-charcoal/80 dark:text-cream/80 mb-1.5">
+                  <label htmlFor="preferred_time" className="block text-xs sm:text-sm font-semibold text-slate-dark dark:text-slate-200 mb-1.5">
                     {t('fieldTime')}
                   </label>
                   <select
                     id="preferred_time"
                     value={form.preferred_time}
                     onChange={e => setForm(p => ({ ...p, preferred_time: e.target.value }))}
-                    className="w-full px-4 py-2.5 rounded-xl border border-sage/20 bg-white/50 dark:bg-charcoal/50 text-charcoal dark:text-cream focus:outline-none focus:border-sage/60 focus:ring-2 focus:ring-sage/15 transition"
+                    className="w-full px-3 py-2.5 rounded-xl border border-subtle dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-dark dark:text-slate-100 focus:outline-none focus:border-primary focus:ring-2 focus:ring-primary/20 transition text-sm"
                   >
                     <option value="">Any Time</option>
                     {visitTimes.map(t => <option key={t} value={t}>{t}</option>)}
@@ -291,31 +306,32 @@ export default function SymptomChecker() {
                 </div>
               </div>
 
-              {/* Consent */}
-              <div className="flex items-start gap-3">
+              {/* Consent checkbox */}
+              <div className="flex items-start gap-3 pt-1">
                 <input
                   id="consent"
                   type="checkbox"
                   checked={form.consent}
                   onChange={e => setForm(p => ({ ...p, consent: e.target.checked }))}
-                  className="mt-0.5 w-4 h-4 accent-sage cursor-pointer"
+                  className="mt-1 w-4 h-4 rounded text-primary focus:ring-primary cursor-pointer"
                   aria-required="true"
                 />
-                <label htmlFor="consent" className="text-sm text-charcoal/70 dark:text-cream/70 cursor-pointer">
+                <label htmlFor="consent" className="text-xs sm:text-sm text-slate-muted dark:text-slate-300 cursor-pointer leading-normal">
                   {t('fieldConsent')}
                 </label>
               </div>
-              {errors.consent && <p className="mt-1 text-xs text-red-500">{errors.consent}</p>}
+              {errors.consent && <p className="text-xs text-rose-500">{errors.consent}</p>}
 
-              {/* Submit */}
+              {/* Submit CTA */}
               <Button
                 type="submit"
-                variant="primary"
+                variant="accent"
                 size="lg"
-                className="w-full"
+                className="w-full font-bold shadow-sm"
                 disabled={submitting}
               >
-                {submitting ? 'Submitting…' : t('submitBtn')}
+                <Stethoscope size={18} />
+                <span>{submitting ? 'Submitting…' : t('submitBtn')}</span>
               </Button>
             </form>
           </GlassCard>

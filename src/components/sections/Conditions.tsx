@@ -27,18 +27,18 @@ export default function Conditions() {
   const { t, language } = useLanguage();
 
   return (
-    <section id="conditions" className="py-20 bg-cream dark:bg-charcoal" aria-label="Conditions we consult for">
+    <section id="conditions" className="py-20 bg-white dark:bg-slate-900" aria-label="Conditions we consult for">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <SectionHeading titleKey="conditionsTitle" subtitleKey="conditionsSubtitle" />
 
-        <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-4">
+        <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-4 sm:gap-5">
           {conditions.map((cond, i) => (
-            <ScrollReveal key={cond.name} delay={i * 0.05}>
-              <div className="group relative p-5 rounded-2xl bg-white/60 dark:bg-charcoal/40 backdrop-blur-sm border border-sage/10 hover:border-sage/30 transition-all duration-300 hover:shadow-lg hover:shadow-sage/5 hover:-translate-y-1 cursor-default">
-                <div className="w-10 h-10 rounded-xl bg-sage/10 group-hover:bg-sage/20 flex items-center justify-center transition-colors mb-3">
-                  <cond.Icon size={20} className="text-sage" />
+            <ScrollReveal key={cond.name} delay={i * 0.04}>
+              <div className="group p-5 rounded-2xl bg-white dark:bg-slate-800 border border-subtle dark:border-slate-700/80 hover:border-primary dark:hover:border-teal-500 transition-all duration-200 hover:shadow-md hover:-translate-y-1 flex flex-col items-start cursor-default">
+                <div className="w-10 h-10 rounded-xl bg-teal-50 dark:bg-teal-950/70 text-primary dark:text-teal-400 group-hover:bg-primary group-hover:text-white transition-colors duration-200 flex items-center justify-center mb-3.5">
+                  <cond.Icon size={20} />
                 </div>
-                <h3 className="text-sm font-medium text-charcoal dark:text-cream">
+                <h3 className="text-sm font-semibold text-slate-dark dark:text-slate-100 group-hover:text-primary dark:group-hover:text-teal-300 transition-colors">
                   {language === 'ml' ? cond.nameML : cond.name}
                 </h3>
               </div>
@@ -47,7 +47,7 @@ export default function Conditions() {
         </div>
 
         {/* Disclaimer */}
-        <p className="mt-8 text-center text-xs text-charcoal/40 dark:text-cream/40 max-w-2xl mx-auto">
+        <p className="mt-10 text-center text-xs text-slate-muted dark:text-slate-400 max-w-2xl mx-auto leading-relaxed">
           {t('conditionsDisclaimer')}
         </p>
       </div>

@@ -5,7 +5,7 @@ import clsx from 'clsx';
 
 interface ButtonProps {
   children: ReactNode;
-  variant?: 'primary' | 'secondary' | 'outline' | 'ghost';
+  variant?: 'primary' | 'accent' | 'secondary' | 'outline' | 'ghost';
   size?: 'sm' | 'md' | 'lg';
   className?: string;
   onClick?: () => void;
@@ -27,19 +27,22 @@ export default function Button({
   ...rest
 }: ButtonProps) {
   const base =
-    'inline-flex items-center justify-center gap-2 font-medium rounded-xl transition-all duration-300 focus:outline-none focus:ring-2 focus:ring-sage/40 focus:ring-offset-2 disabled:opacity-50 disabled:cursor-not-allowed cursor-pointer';
+    'inline-flex items-center justify-center gap-2 font-semibold rounded-xl transition-all duration-200 active:scale-[0.98] focus:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 disabled:opacity-50 disabled:cursor-not-allowed cursor-pointer';
 
   const variants = {
-    primary: 'bg-sage text-white hover:bg-sage/90 shadow-md hover:shadow-lg',
-    secondary: 'bg-gold text-charcoal hover:bg-gold/90 shadow-md hover:shadow-lg',
-    outline: 'border-2 border-sage text-sage hover:bg-sage/10 dark:border-sage/60 dark:text-sage',
-    ghost: 'text-sage hover:bg-sage/10',
+    primary: 'bg-primary text-white hover:bg-primary-dark shadow-sm hover:shadow-md',
+    // High-contrast dark slate (#0F172A) text on warm amber (#F59E0B) for WCAG AA+
+    accent: 'bg-accent text-slate-dark hover:bg-accent-hover shadow-sm hover:shadow-md',
+    secondary: 'bg-accent text-slate-dark hover:bg-accent-hover shadow-sm hover:shadow-md',
+    outline:
+      'border-2 border-primary text-primary hover:bg-primary/5 dark:border-teal-400 dark:text-teal-300 dark:hover:bg-teal-950/50',
+    ghost: 'text-primary hover:bg-primary/5 dark:text-teal-300 dark:hover:bg-teal-950/50',
   };
 
   const sizes = {
     sm: 'px-4 py-2 text-sm',
-    md: 'px-6 py-3 text-base',
-    lg: 'px-8 py-4 text-lg',
+    md: 'px-5 py-2.5 text-sm sm:text-base',
+    lg: 'px-7 py-3.5 text-base',
   };
 
   const classes = clsx(base, variants[variant], sizes[size], className);
