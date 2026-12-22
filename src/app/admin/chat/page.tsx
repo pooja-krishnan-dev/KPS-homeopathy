@@ -2,19 +2,27 @@
 
 import { useEffect, useState } from 'react';
 import { ChatSession, ChatMessage } from '@/lib/types';
-import { RefreshCw, Send, User } from 'lucide-react';
+import { adminFetch, formatISTTime } from '@/lib/admin-client';
+import { RefreshCw, Send, User, CheckCircle2, AlertTriangle, Clock } from 'lucide-react';
+
+const QUICK_REPLY_TEMPLATES = [
+  'Please call 0467 2201129 for a token or book online via our website.',
+  'Our clinic hours are Mon–Sat: 9:30 AM – 1:30 PM & 3:30 PM – 7:30 PM (Sunday Holiday).',
+  'Dr. Vivek Sudhakaran will review your query and respond shortly.',
+  'For follow-up medicines, please share your previous token number or registered mobile.',
+];
 
 export default function AdminChatPage() {
   const [sessions, setSessions] = useState<ChatSession[]>([]);
   const [messages, setMessages] = useState<ChatMessage[]>([]);
-  const [selectedSession, setSelectedSession] = useState<string | null>(null);
+  const [selectedSessionId, setSelectedSessionId] = useState<string | null>(null);
   const [reply, setReply] = useState('');
   const [loading, setLoading] = useState(true);
 
-  const fetchData = async () => {
-    setLoading(true);
+  const fetchData = async (markReadId?: string) => {
     try {
-      const res = await fetch('/api/chat');
+      const qs = markReadId ? `?mark_read=${encodeURIComponent(markReadId)}` : '';
+      const res = await adminFetch(`/api/admin/chat${qs}`);
       if (res.ok) {
         const data = await res.json();
         setSessions(data.sessions || []);
@@ -25,128 +33,231 @@ export default function AdminChatPage() {
     }
   };
 
-  useEffect(() => { fetchData(); }, []);
+  useEffect(() => {
+    fetchData();
+    const timer = setInterval(() => fetchData(), 4000);
+    return () => clearInterval(timer);
+  }, []);
 
-  const sessionMessages = messages.filter(m => m.session_id === selectedSession);
+  const selectConversation = (id: string) => {
+    setSelectedSessionId(id);
+    fetchData(id);
+  };
+
+  const selectedSession = sessions.find(s => s.id === selectedSessionId) || null;
+  const sessionMessages = messages.filter(m => m.session_id === selectedSessionId);
 
   const sendReply = async () => {
-    if (!reply.trim() || !selectedSession) return;
-    const msg = reply.trim();
+    if (!reply.trim() || !selectedSessionId) return;
+    const text = reply.trim();
     setReply('');
-    await fetch('/api/chat', {
+    await adminFetch('/api/admin/chat', {
       method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ action: 'send_message', session_id: selectedSession, sender: 'doctor', message: msg }),
+      body: JSON.stringify({ action: 'reply', session_id: selectedSessionId, message: text }),
     });
-    fetchData();
+    fetchData(selectedSessionId);
+  };
+
+  const setSessionStatus = async (status: 'active' | 'resolved') => {
+    if (!selectedSessionId) return;
+    await adminFetch('/api/admin/chat', {
+      method: 'POST',
+      body: JSON.stringify({ action: 'set_status', session_id: selectedSessionId, status }),
+    });
+    fetchData(selectedSessionId);
   };
 
   return (
-    <div>
-      <div className="flex items-center justify-between mb-6">
+    <div className="space-y-4">
+      <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
-          <h1 className="font-heading text-2xl font-bold text-slate-dark dark:text-slate-100">
-            Live Chat Messages
-          </h1>
-          <p className="text-xs sm:text-sm text-slate-muted dark:text-slate-400 mt-0.5">
-            Visitor live inquiries and doctor replies
+          <h1 className="font-heading text-2xl font-bold">Chat Inbox</h1>
+          <p className="text-xs sm:text-sm text-slate-muted">
+            Live visitor inquiries with unread tracking and clinic-hour indicators
           </p>
         </div>
         <button
-          onClick={fetchData}
-          className="flex items-center gap-2 px-3.5 py-2 text-xs sm:text-sm font-semibold text-primary dark:text-teal-400 border border-subtle dark:border-slate-700 bg-white dark:bg-slate-900 rounded-xl hover:bg-mint dark:hover:bg-slate-800 transition cursor-pointer shadow-2xs"
+          onClick={() => fetchData(selectedSessionId || undefined)}
+          className="flex items-center gap-2 px-3.5 py-2 text-xs sm:text-sm font-semibold text-primary border border-subtle dark:border-slate-700 bg-white dark:bg-slate-900 rounded-xl hover:bg-mint cursor-pointer"
         >
           <RefreshCw size={14} className={loading ? 'animate-spin' : ''} />
           <span>Refresh</span>
         </button>
       </div>
 
-      {loading ? (
+      {/* General Guidance / Not Emergency Notice */}
+      <div className="flex items-center gap-2.5 bg-amber-50 dark:bg-amber-950/40 border border-amber-200 dark:border-amber-800 px-4 py-2.5 rounded-xl text-xs text-amber-900 dark:text-amber-200">
+        <AlertTriangle size={16} className="shrink-0 text-amber-600" />
+        <span>
+          <strong>Clinical Notice:</strong> Patient chat is strictly for general guidance and token scheduling — <strong>not for medical emergencies</strong>. Direct urgent cases to immediate emergency care or call 0467 2201129.
+        </span>
+      </div>
+
+      {loading && sessions.length === 0 ? (
         <div className="flex justify-center py-20">
           <div className="animate-spin w-8 h-8 border-2 border-primary border-t-transparent rounded-full" />
         </div>
       ) : (
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-          {/* Sessions list */}
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-5">
+          {/* Conversations List */}
           <div className="md:col-span-1 space-y-2">
-            <h2 className="text-xs font-bold uppercase tracking-wider text-slate-muted dark:text-slate-400 mb-2">
-              Conversations
+            <h2 className="text-xs font-bold uppercase tracking-wider text-slate-muted mb-2">
+              Conversations ({sessions.length})
             </h2>
             {sessions.length === 0 ? (
-              <p className="text-xs sm:text-sm text-slate-muted dark:text-slate-400 bg-white dark:bg-slate-900 p-6 rounded-2xl border border-subtle dark:border-slate-800 text-center">
-                No active chats yet.
+              <p className="text-xs sm:text-sm text-slate-muted bg-white dark:bg-slate-900 p-8 rounded-2xl border border-subtle dark:border-slate-800 text-center">
+                No patient conversations yet.
               </p>
             ) : (
               sessions.map(s => (
                 <button
                   key={s.id}
-                  onClick={() => setSelectedSession(s.id)}
-                  className={`w-full text-left p-3.5 rounded-xl border transition cursor-pointer ${
-                    selectedSession === s.id
-                      ? 'border-primary bg-teal-50/70 dark:bg-teal-950/40 dark:border-teal-500 shadow-2xs'
+                  onClick={() => selectConversation(s.id)}
+                  className={`w-full text-left p-3.5 rounded-2xl border transition cursor-pointer ${
+                    selectedSessionId === s.id
+                      ? 'border-primary bg-teal-50/70 dark:bg-teal-950/40 shadow-2xs'
                       : 'border-subtle dark:border-slate-800 bg-white dark:bg-slate-900 hover:border-primary/50'
                   }`}
                 >
-                  <div className="flex items-center gap-2">
-                    <User size={14} className="text-primary dark:text-teal-400 shrink-0" />
-                    <p className="font-semibold text-xs sm:text-sm text-slate-dark dark:text-slate-100 truncate">
-                      {s.visitor_name || 'Visitor'}
-                    </p>
+                  <div className="flex items-center justify-between gap-2">
+                    <div className="flex items-center gap-2 min-w-0">
+                      <User size={14} className="text-primary shrink-0" />
+                      <p className="font-bold text-xs sm:text-sm truncate">
+                        {s.visitor_name || 'Visitor'}
+                      </p>
+                    </div>
+                    {s.unread_count > 0 && (
+                      <span className="px-2 py-0.5 text-[10px] font-bold rounded-full bg-accent text-slate-950">
+                        {s.unread_count} new
+                      </span>
+                    )}
                   </div>
+
                   {s.visitor_phone && (
-                    <p className="text-xs text-slate-muted dark:text-slate-400 mt-1 pl-5">
-                      {s.visitor_phone}
-                    </p>
+                    <p className="text-xs text-slate-muted mt-1 pl-5">{s.visitor_phone}</p>
                   )}
-                  <p className="text-[11px] text-slate-400 dark:text-slate-500 mt-1 pl-5">
-                    {new Date(s.created_at).toLocaleTimeString('en-IN', { hour: '2-digit', minute: '2-digit' })}
-                  </p>
+
+                  <div className="flex flex-wrap items-center gap-2 mt-2 pl-5">
+                    <span
+                      className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-[10px] font-semibold ${
+                        s.arrived_in_hours
+                          ? 'bg-emerald-100 text-emerald-800'
+                          : 'bg-slate-100 text-slate-600'
+                      }`}
+                    >
+                      <Clock size={10} />
+                      {s.arrived_in_hours ? 'Clinic Hours' : 'After Hours'}
+                    </span>
+                    <span
+                      className={`px-2 py-0.5 rounded-md text-[10px] font-bold uppercase ${
+                        s.status === 'resolved'
+                          ? 'bg-teal-100 text-teal-800'
+                          : 'bg-amber-100 text-amber-800'
+                      }`}
+                    >
+                      {s.status}
+                    </span>
+                  </div>
                 </button>
               ))
             )}
           </div>
 
-          {/* Chat view */}
-          <div className="md:col-span-2 bg-white dark:bg-slate-900 rounded-2xl border border-subtle dark:border-slate-800 shadow-2xs flex flex-col min-h-[440px]">
+          {/* Chat Thread */}
+          <div className="md:col-span-2 bg-white dark:bg-slate-900 rounded-2xl border border-subtle dark:border-slate-800 shadow-2xs flex flex-col min-h-[480px]">
             {!selectedSession ? (
-              <div className="flex-1 flex items-center justify-center text-slate-muted dark:text-slate-400 text-sm">
-                Select a conversation on the left to review messages & reply
+              <div className="flex-1 flex items-center justify-center text-slate-muted text-sm p-6 text-center">
+                Select a conversation on the left to read messages, send a quick reply, or mark resolved.
               </div>
             ) : (
               <>
-                <div className="flex-1 p-4 overflow-y-auto space-y-3 min-h-0">
-                  {sessionMessages.map(m => (
-                    <div key={m.id} className={`flex ${m.sender === 'doctor' ? 'justify-end' : 'justify-start'}`}>
-                      <div
-                        className={`max-w-[80%] px-3.5 py-2.5 rounded-2xl text-xs sm:text-sm ${
-                          m.sender === 'doctor'
-                            ? 'bg-primary text-white rounded-br-xs shadow-2xs'
-                            : 'bg-slate-100 dark:bg-slate-800 text-slate-dark dark:text-slate-100 rounded-bl-xs'
-                        }`}
-                      >
-                        <p className="text-[10px] font-semibold opacity-75 mb-0.5">
-                          {m.sender === 'doctor' ? 'You (Clinic Doctor)' : 'Patient'}
-                        </p>
-                        <p className="leading-relaxed">{m.message}</p>
-                      </div>
-                    </div>
-                  ))}
+                <div className="px-4 py-3 border-b border-subtle dark:border-slate-800 flex flex-wrap items-center justify-between gap-2">
+                  <div>
+                    <p className="font-bold text-sm">
+                      {selectedSession.visitor_name}
+                      {selectedSession.visitor_phone && (
+                        <span className="text-xs font-normal text-slate-muted ml-2">
+                          📞 {selectedSession.visitor_phone}
+                        </span>
+                      )}
+                    </p>
+                    <p className="text-[11px] text-slate-muted">
+                      Arrived {selectedSession.arrived_in_hours ? 'inside clinic hours' : 'outside clinic hours'} · Started {formatISTTime(selectedSession.created_at)}
+                    </p>
+                  </div>
+                  <button
+                    onClick={() =>
+                      setSessionStatus(selectedSession.status === 'resolved' ? 'active' : 'resolved')
+                    }
+                    className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-bold cursor-pointer ${
+                      selectedSession.status === 'resolved'
+                        ? 'bg-slate-100 text-slate-700'
+                        : 'bg-emerald-600 text-white hover:bg-emerald-700'
+                    }`}
+                  >
+                    <CheckCircle2 size={14} />
+                    {selectedSession.status === 'resolved' ? 'Re-open Chat' : 'Mark Resolved'}
+                  </button>
                 </div>
+
+                <div className="flex-1 p-4 overflow-y-auto space-y-3 min-h-[240px] max-h-[340px]">
+                  {sessionMessages.length === 0 ? (
+                    <p className="text-xs text-slate-muted text-center py-8">No messages in this thread yet.</p>
+                  ) : (
+                    sessionMessages.map(m => (
+                      <div key={m.id} className={`flex ${m.sender === 'doctor' ? 'justify-end' : 'justify-start'}`}>
+                        <div
+                          className={`max-w-[80%] px-3.5 py-2.5 rounded-2xl text-xs sm:text-sm ${
+                            m.sender === 'doctor'
+                              ? 'bg-primary text-white rounded-br-xs'
+                              : 'bg-slate-100 dark:bg-slate-800 text-slate-dark dark:text-slate-100 rounded-bl-xs'
+                          }`}
+                        >
+                          <p className="text-[10px] font-semibold opacity-75 mb-0.5">
+                            {m.sender === 'doctor' ? m.sender_name || 'Clinic Staff' : 'Patient'} ·{' '}
+                            {formatISTTime(m.created_at)}
+                          </p>
+                          <p className="leading-relaxed whitespace-pre-wrap">{m.message}</p>
+                        </div>
+                      </div>
+                    ))
+                  )}
+                </div>
+
+                {/* Quick Reply Templates */}
+                <div className="px-3 py-2 border-t border-subtle dark:border-slate-800 bg-slate-50/70 dark:bg-slate-800/40">
+                  <p className="text-[10px] font-bold uppercase tracking-wider text-slate-muted mb-1.5">
+                    Quick-Reply Templates
+                  </p>
+                  <div className="flex flex-wrap gap-1.5">
+                    {QUICK_REPLY_TEMPLATES.map((tpl, idx) => (
+                      <button
+                        key={idx}
+                        type="button"
+                        onClick={() => setReply(tpl)}
+                        className="text-[11px] px-2.5 py-1 rounded-lg bg-white dark:bg-slate-900 border border-subtle dark:border-slate-700 hover:border-primary text-left truncate max-w-xs cursor-pointer"
+                      >
+                        {tpl}
+                      </button>
+                    ))}
+                  </div>
+                </div>
+
                 <div className="p-3 border-t border-subtle dark:border-slate-800 flex gap-2">
                   <input
                     type="text"
                     value={reply}
                     onChange={e => setReply(e.target.value)}
                     onKeyDown={e => e.key === 'Enter' && sendReply()}
-                    className="flex-1 px-3 py-2 rounded-xl border border-subtle dark:border-slate-700 bg-white dark:bg-slate-800 text-xs sm:text-sm text-slate-dark dark:text-slate-100 focus:outline-none focus:border-primary transition"
-                    placeholder="Type doctor reply…"
+                    className="flex-1 px-3.5 py-2 rounded-xl border border-subtle dark:border-slate-700 bg-white dark:bg-slate-800 text-sm"
+                    placeholder="Type reply (general guidance only)…"
                   />
                   <button
                     onClick={sendReply}
                     disabled={!reply.trim()}
-                    className="p-2.5 bg-primary text-white rounded-xl hover:bg-primary-dark disabled:opacity-40 transition cursor-pointer"
+                    className="px-4 py-2 bg-primary text-white text-xs font-bold rounded-xl hover:bg-primary-dark disabled:opacity-40 cursor-pointer flex items-center gap-1.5"
                   >
-                    <Send size={15} />
+                    <Send size={14} /> Send
                   </button>
                 </div>
               </>

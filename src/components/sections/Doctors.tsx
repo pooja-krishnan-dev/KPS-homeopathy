@@ -1,5 +1,6 @@
 'use client';
 
+import { useEffect, useState } from 'react';
 import { useLanguage } from '@/components/providers/LanguageProvider';
 import ScrollReveal from '@/components/ui/ScrollReveal';
 import SectionHeading from '@/components/ui/SectionHeading';
@@ -7,7 +8,17 @@ import GlassCard from '@/components/ui/GlassCard';
 import Button from '@/components/ui/Button';
 import { User, CheckCircle2, GraduationCap, Ticket } from 'lucide-react';
 
-const doctors = [
+interface PublicDoctor {
+  id: string;
+  name: string;
+  qualifications: string;
+  nameML: string;
+  isLead: boolean;
+  experience: string;
+  photo_url?: string;
+}
+
+const DEFAULT_DOCTORS: PublicDoctor[] = [
   {
     id: 'dr-vivek',
     name: 'Dr. Vivek Sudhakaran',
@@ -15,6 +26,7 @@ const doctors = [
     nameML: 'ഡോ. വിവേക് സുധാകരൻ',
     isLead: true,
     experience: 'Lead Consultant Specialist',
+    photo_url: '',
   },
   {
     id: 'dr-sandiptha',
@@ -23,6 +35,7 @@ const doctors = [
     nameML: 'ഡോ. സന്ദിപ്ത രാഗ് P',
     isLead: false,
     experience: 'Consultant Homeopath',
+    photo_url: '',
   },
   {
     id: 'dr-goutham',
@@ -31,11 +44,24 @@ const doctors = [
     nameML: 'ഡോ. ഗൗതം P',
     isLead: false,
     experience: 'Consultant Homeopath',
+    photo_url: '',
   },
 ];
 
 export default function Doctors() {
   const { t, language } = useLanguage();
+  const [doctors, setDoctors] = useState<PublicDoctor[]>(DEFAULT_DOCTORS);
+
+  useEffect(() => {
+    fetch('/api/doctors')
+      .then(r => (r.ok ? r.json() : null))
+      .then(data => {
+        if (data?.doctors && data.doctors.length > 0) {
+          setDoctors(data.doctors);
+        }
+      })
+      .catch(() => {});
+  }, []);
 
   const openDoctorBooking = (doctorId: string) => {
     window.dispatchEvent(new CustomEvent('open-booking', { detail: { doctorId } }));
@@ -65,16 +91,20 @@ export default function Doctors() {
                   </div>
                 )}
 
-                {/* Professional Doctor Photo Placeholder */}
+                {/* Professional Doctor Photo / Placeholder */}
                 <div
-                  className={`mx-auto w-24 h-24 rounded-full flex items-center justify-center mb-4 border-2 transition-transform duration-200 group-hover:scale-105 ${
+                  className={`mx-auto w-24 h-24 rounded-full flex items-center justify-center mb-4 border-2 overflow-hidden transition-transform duration-200 group-hover:scale-105 ${
                     doc.isLead
                       ? 'bg-teal-50 dark:bg-teal-950/60 border-primary text-primary dark:text-teal-300'
                       : 'bg-slate-100 dark:bg-slate-800 border-subtle dark:border-slate-700 text-slate-500'
                   }`}
-                  aria-hidden="true"
+                  aria-hidden={!doc.photo_url}
                 >
-                  <User size={42} />
+                  {doc.photo_url ? (
+                    <img src={doc.photo_url} alt={doc.name} className="w-full h-full object-cover" />
+                  ) : (
+                    <User size={42} />
+                  )}
                 </div>
 
                 {/* Name */}

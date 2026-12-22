@@ -1,5 +1,12 @@
 import { NextRequest, NextResponse } from 'next/server';
-import { createChatSession, addChatMessage, getMessagesBySession, getChatSessions, getAllMessages } from '@/lib/store';
+import {
+  createChatSession,
+  addChatMessage,
+  getMessagesBySession,
+  getChatSessions,
+  getAllMessages,
+} from '@/lib/store';
+import { requireAdminSession } from '@/lib/auth';
 
 export async function POST(req: NextRequest) {
   try {
@@ -18,7 +25,13 @@ export async function POST(req: NextRequest) {
       if (!session_id || !sender || !message) {
         return NextResponse.json({ error: 'Missing fields' }, { status: 400 });
       }
-      const msg = addChatMessage(session_id, sender, message);
+      if (sender === 'doctor') {
+        const auth = await requireAdminSession(req, ['owner', 'receptionist', 'doctor']);
+        if ('errorResponse' in auth) return auth.errorResponse;
+        const msg = addChatMessage(session_id, 'doctor', message, auth.session.name);
+        return NextResponse.json({ success: true, message: msg }, { status: 201 });
+      }
+      const msg = addChatMessage(session_id, 'visitor', message);
       return NextResponse.json({ success: true, message: msg }, { status: 201 });
     }
 
@@ -31,17 +44,15 @@ export async function POST(req: NextRequest) {
 export async function GET(req: NextRequest) {
   const { searchParams } = new URL(req.url);
   const sessionId = searchParams.get('session_id');
-  const cookie = req.cookies.get('kps-admin');
-  const isAdmin = cookie?.value === 'authenticated';
 
   if (sessionId) {
-    // Any user can fetch their own session messages
     const messages = getMessagesBySession(sessionId);
     return NextResponse.json({ messages });
   }
 
-  // Admin: list all sessions + messages
-  if (!isAdmin) return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
+  const auth = await requireAdminSession(req, ['owner', 'receptionist', 'doctor']);
+  if ('errorResponse' in auth) return auth.errorResponse;
+
   const sessions = getChatSessions();
   const messages = getAllMessages();
   return NextResponse.json({ sessions, messages });

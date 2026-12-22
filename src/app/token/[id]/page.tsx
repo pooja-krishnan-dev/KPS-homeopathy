@@ -28,6 +28,8 @@ interface QueueData {
     patientsAhead: number;
     nowServing: number | null;
     status: string;
+    isPaused?: boolean;
+    delayMessage?: string;
   };
 }
 
@@ -164,8 +166,21 @@ function TokenQueueContent() {
         </button>
       </div>
 
+      {/* Queue Paused / Delay Notice */}
+      {data.queue.isPaused && (
+        <div className="p-4 rounded-2xl bg-amber-50 dark:bg-amber-950/50 border border-amber-300 dark:border-amber-800 text-amber-900 dark:text-amber-200 flex items-center gap-3">
+          <Clock size={20} className="shrink-0 text-amber-600" />
+          <div>
+            <p className="text-xs sm:text-sm font-bold">Queue Temporarily Paused</p>
+            <p className="text-xs">
+              {data.queue.delayMessage || 'Consultations will resume shortly. Thank you for your patience.'}
+            </p>
+          </div>
+        </div>
+      )}
+
       {/* Turn is Near Banner */}
-      {data.queue.status === 'booked' && data.queue.patientsAhead <= 3 && (
+      {(data.queue.status === 'booked' || data.queue.status === 'arrived') && data.queue.patientsAhead <= 3 && (
         <div className="p-4 rounded-2xl bg-amber-500 text-slate-950 font-bold flex items-center gap-3 shadow-md animate-pulse">
           <BellRing size={24} className="shrink-0" />
           <div>
@@ -259,7 +274,7 @@ function TokenQueueContent() {
         </div>
 
         {/* Cancel / Reschedule Actions */}
-        {data.token.status === 'booked' && (
+        {(data.token.status === 'booked' || data.token.status === 'arrived') && (
           <div className="pt-4 border-t border-subtle dark:border-slate-800 flex flex-wrap gap-2.5">
             <button
               onClick={() => setIsRescheduling(!isRescheduling)}

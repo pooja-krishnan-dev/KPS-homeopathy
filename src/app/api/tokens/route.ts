@@ -5,6 +5,7 @@ import {
   getAllDoctors,
   getAvailableTokensCount,
   isSessionClosedForDate,
+  isDoctorOnLeave,
   findTokensByPhoneOrNumber,
 } from '@/lib/tokens';
 import { SessionType, PatientType } from '@/lib/types';
@@ -39,10 +40,24 @@ export async function GET(req: NextRequest) {
 
     if (date && session) {
       const closed = isSessionClosedForDate(date, session);
-      const doctors = getAllDoctors().filter(d => !d.on_leave_dates.includes(date));
+      const doctors = getAllDoctors().filter(d => !isDoctorOnLeave(d, date));
 
       // If specific doctor
       if (doctorId !== 'any') {
+        const selectedDoc = getAllDoctors().find(d => d.id === doctorId);
+        const docOnLeave = !selectedDoc || isDoctorOnLeave(selectedDoc, date);
+        if (docOnLeave) {
+          return NextResponse.json({
+            doctorId,
+            date,
+            session,
+            remaining: 0,
+            total: 0,
+            isFull: true,
+            isClosed: true,
+            closedReason: selectedDoc ? 'Doctor is on leave on this date' : 'Doctor unavailable',
+          });
+        }
         const slot = getAvailableTokensCount(doctorId, date, session);
         return NextResponse.json({
           doctorId,
